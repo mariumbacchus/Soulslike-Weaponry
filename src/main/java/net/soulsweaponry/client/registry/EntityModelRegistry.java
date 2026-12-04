@@ -82,5 +82,6 @@ public class EntityModelRegistry {
         EntityRendererRegistry.register(EntityRegistry.ERUPTION, EmptyEntityRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.DARKNESS_ORB, DarknessOrbRenderer::new);
         EntityRendererRegistry.register(EntityRegistry.ELITE_REMNANT, EliteRemnantRenderer::new);
+        EntityRendererRegistry.register(EntityRegistry.LIVING_ENTITY_TARGET, EmptyEntityRenderer::new);
     }
 }

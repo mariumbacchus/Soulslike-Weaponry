@@ -48,6 +48,14 @@ public class EntityRegistry {
     public static final EntityType<WarmthEntity> WARMTH_ENTITY = registerWithSpawnEgg(EntityType.Builder.create(WarmthEntity::new, SpawnGroup.MONSTER).dimensions(1f, 1f).build(), "warmth_entity", 0xdb8700, 0xfff7eb);
     public static final EntityType<EliteRemnant> ELITE_REMNANT = registerWithSpawnEgg(EntityType.Builder.create(EliteRemnant::new, SpawnGroup.CREATURE).dimensions(0.7f, 1.95F).build(), "elite_remnant", 0x626363, 0x26a269);
 
+    // Exists only for bosses to temporarily target until their attacks finishes
+    public static final EntityType<LivingEntityTarget> LIVING_ENTITY_TARGET = Registry.register(Registries.ENTITY_TYPE, Identifier.of(ModId, "living_entity_target"),
+            EntityType.Builder.<LivingEntityTarget>create(LivingEntityTarget::new, SpawnGroup.MISC)
+            .dimensions(0.1F, 0.1F)
+            .disableSaving()
+            .disableSummon()
+            .build());
+
     public static final EntityType<MoonlightProjectile> MOONLIGHT_ENTITY_TYPE = Registry.register(Registries.ENTITY_TYPE, Identifier.of(ModId, "moonlight_projectile"), EntityType.Builder.<MoonlightProjectile>create(MoonlightProjectile::new, SpawnGroup.MISC).dimensions(1F, 1F).maxTrackingRange(4).trackingTickInterval(20).build());
     public static final EntityType<MoonlightProjectile> MOONLIGHT_BIG_ENTITY_TYPE = Registry.register(Registries.ENTITY_TYPE, Identifier.of(ModId, "big_moonlight_projectile"), EntityType.Builder.<MoonlightProjectile>create(MoonlightProjectile::new, SpawnGroup.MISC).dimensions(2F, 1F).maxTrackingRange(4).trackingTickInterval(20).build());
     public static final EntityType<MoonlightProjectile> DARK_MOON_PROJECTILE = Registry.register(Registries.ENTITY_TYPE, Identifier.of(ModId, "dark_moon_projectile"), EntityType.Builder.<MoonlightProjectile>create(MoonlightProjectile::new, SpawnGroup.MISC).dimensions(2F, 1F).maxTrackingRange(4).trackingTickInterval(20).build());
@@ -139,6 +147,9 @@ public class EntityRegistry {
         FabricDefaultAttributeRegistry.register(NIGHT_PROWLER, NightProwler.createBossAttributes());
         FabricDefaultAttributeRegistry.register(NIGHTS_EDGE, NightsEdge.createAttributes());
         FabricDefaultAttributeRegistry.register(ELITE_REMNANT, EliteRemnant.createRemnantAttributes());
+
+        // Just filler attributes for this one so game doesn't crash
+        FabricDefaultAttributeRegistry.register(LIVING_ENTITY_TARGET, BigChungus.createChungusAttributes());
 
         ItemRegistry.registerItem(WITHERED_DEMON_SPAWN_EGG, "withered_demon_spawn_egg");
         ItemRegistry.registerItem(ACCURSED_LORD_BOSS_SPAWN_EGG, "accursed_lord_boss_spawn_egg");

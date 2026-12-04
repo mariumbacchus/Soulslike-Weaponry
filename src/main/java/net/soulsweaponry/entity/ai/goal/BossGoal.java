@@ -3,11 +3,14 @@ package net.soulsweaponry.entity.ai.goal;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Hand;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.soulsweaponry.SoulsWeaponry;
 import net.soulsweaponry.entity.ai.goal.attacks.BossAttack;
+import net.soulsweaponry.entity.mobs.LivingEntityTarget;
 import net.soulsweaponry.entity.mobs.boss.BossEntity;
 import org.jetbrains.annotations.Nullable;
 
@@ -28,11 +31,31 @@ public abstract class BossGoal<S extends Enum<S>, B extends BossEntity<S>, G ext
     @Nullable
     private BossAttack<S, B, G> currentAttack;
     private boolean firstAttackDone;
+    // Values for the boss to still finish the current attack even when the target disappears (dies, hides or quits game)
+    @Nullable
+    private LivingEntity attackTarget;
+    @Nullable
+    private LivingEntityTarget ghostTarget;
+    @Nullable
+    private Vec3d lastTargetPos;
 
     public BossGoal(B boss, double speed, boolean pauseWhenMobIdle) {
         super(boss, speed, pauseWhenMobIdle);
         this.boss = boss;
         this.world = boss.getWorld();
+    }
+
+    @Override
+    public boolean shouldContinue() {
+        // Continue the chosen attack even if target disappeared
+        return this.currentAttack != null || super.shouldContinue();
+    }
+
+    @Override
+    public boolean canStop() {
+        // Finish the chosen attack even if target disappeared
+        // NOTE: Prevents other goals from taking over, like swimming, so the boss is really committed to this attack
+        return this.currentAttack == null || this.boss.shouldNotTickAttack();
     }
 
     @Override
@@ -45,6 +68,7 @@ public abstract class BossGoal<S extends Enum<S>, B extends BossEntity<S>, G ext
         this.resetAttackVariables();
         this.currentAttack = null;
         this.firstAttackDone = false;
+        this.clearAttackTarget();
     }
 
     @Override
@@ -74,16 +98,16 @@ public abstract class BossGoal<S extends Enum<S>, B extends BossEntity<S>, G ext
         }
         this.attackCooldown = Math.max(this.attackCooldown - 1, 0);
         this.specialCooldown = Math.max(this.specialCooldown - 1, 0);
-        super.tick();
         // Might need to add other forms for travel method with if statement to prio that over super.tick() like in DayStalker or NightProwler cases with flying,
         // that may need to be its own goal instead though
         LivingEntity target = this.boss.getTarget();
-        if (target == null) {
-            return;
+        // Only chase valid targets with the super.tick()
+        if (target != null && target.isAlive()) {
+            super.tick();
         }
         // Attack logic, will choose a random attack based on weight and perform it
         // Got to have this check twice since the attack would override the event animation after the event was triggered so the event would never happen
-        if (this.canIssueAttack()) {
+        if (target != null && target.isAlive() && this.canIssueAttack()) {
             if (FabricLoader.getInstance().isDevelopmentEnvironment() && this.getDebugState() != null) {
                 S state = this.getDebugState();
                 BossAttack<S, B, G> attack = this.attacks.get(state);
@@ -97,9 +121,11 @@ public abstract class BossGoal<S extends Enum<S>, B extends BossEntity<S>, G ext
         }
         // Fetch the current attack and tick it based on what is set by checkAndSetAttack(target)
         // NB! states that aren't attacks can still be fetched like IDLE and SPAWN
-        S state = this.boss.getState();
-        if (this.isValidState(state) && this.currentAttack != null) {
-            this.currentAttack.tick(target, this.attackStatus);
+        if (this.currentAttack != null && this.isValidState(this.boss.getState())) {
+            LivingEntity attackTarget = this.getAttackTarget();
+            if (attackTarget != null) {
+                this.currentAttack.tick(attackTarget, this.attackStatus);
+            }
         }
     }
 
@@ -112,6 +138,7 @@ public abstract class BossGoal<S extends Enum<S>, B extends BossEntity<S>, G ext
             attack.resetAttackVariables();
         }
         this.boss.getNavigation().stop();
+        this.clearAttackTarget();
     }
 
     public boolean canIssueAttack() {
@@ -153,6 +180,9 @@ public abstract class BossGoal<S extends Enum<S>, B extends BossEntity<S>, G ext
             }
         }
         int totalWeight = this.getTotalAttackWeight(available);
+        if (totalWeight <= 0) {
+            return;
+        }
         int attempts = available.size();
         for (int i = 0; i < attempts; i++) {
             int randomWeight = this.boss.getRandom().nextInt(totalWeight);
@@ -192,6 +222,8 @@ public abstract class BossGoal<S extends Enum<S>, B extends BossEntity<S>, G ext
         attack.initiateAttackVariables(target);
         this.boss.setState(state);
         this.currentAttack = attack;
+        this.attackTarget = target;
+        this.lastTargetPos = target.getPos();
     }
 
     public void checkAndReset(BossAttack<S, B, G> attack, int attackCooldown, int specialCooldown) {
@@ -203,6 +235,7 @@ public abstract class BossGoal<S extends Enum<S>, B extends BossEntity<S>, G ext
             this.attackCooldown = this.getModifiedCooldown(attackCooldown);
             this.specialCooldown = this.getModifiedSpecialCooldown(specialCooldown);
             attack.resetAttackVariables();
+            this.clearAttackTarget();
         }
     }
 
@@ -334,5 +367,47 @@ public abstract class BossGoal<S extends Enum<S>, B extends BossEntity<S>, G ext
      */
     public boolean shouldPrintStateChances() {
         return false;
+    }
+
+    /**
+     * Returns the original attack target, even if the boss loses aggro.
+     * If the target dies or disappears, creates a temporary ghost at its
+     * last known position so the current attack can finish normally.
+     */
+    @Nullable
+    private LivingEntity getAttackTarget() {
+        if (this.attackTarget == null) {
+            return null;
+        }
+        if (this.ghostTarget != null) {
+            return this.ghostTarget;
+        }
+        boolean invalid = !this.attackTarget.isAlive()
+                || this.attackTarget.isRemoved()
+                || this.attackTarget.getWorld() != this.boss.getWorld()
+                || (this.attackTarget instanceof PlayerEntity player && (player.isCreative() || player.isSpectator()));
+        if (invalid) {
+            if (this.lastTargetPos == null) {
+                return null;
+            }
+            this.ghostTarget = new LivingEntityTarget(
+                    this.world,
+                    Math.max(10, this.getScaledAttackLength() - this.attackStatus + 10)
+            );
+            this.ghostTarget.setPosition(this.lastTargetPos);
+            this.world.spawnEntity(this.ghostTarget);
+            return this.ghostTarget;
+        }
+        this.lastTargetPos = this.attackTarget.getPos();
+        return this.attackTarget;
+    }
+
+    private void clearAttackTarget() {
+        if (this.ghostTarget != null) {
+            this.ghostTarget.discard();
+            this.ghostTarget = null;
+        }
+        this.attackTarget = null;
+        this.lastTargetPos = null;
     }
 }
