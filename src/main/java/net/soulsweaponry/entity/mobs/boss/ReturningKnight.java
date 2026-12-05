@@ -172,7 +172,7 @@ public class ReturningKnight extends BossEntity<ReturningKnight.States> implemen
                 case BULLET_HELL_END -> state.getController().setAnimation(RawAnimation.begin().thenPlay("bullet_hell_end_phase_2"));
 
                 default -> {
-                    if (this.isAttacking()) {
+                    if (state.isMoving()) {
                         state.getController().setAnimation(RawAnimation.begin().thenPlay("walk"));
                     } else {
                         state.getController().setAnimation(RawAnimation.begin().thenPlay("idle"));
@@ -473,6 +473,8 @@ public class ReturningKnight extends BossEntity<ReturningKnight.States> implemen
 
     @Override
     public double getBoneResetTime() {
+        // TODO rmeove or set to 5 and set transitionTickTime in registerControllers to 5 too, fix the snap in blockbench
+        // by adding a 360 to 0 rotation with step which is instant
         return 0; // Snap back after animations like rotation so there is no awkward spin after 360 spin attacks finish
     }
 

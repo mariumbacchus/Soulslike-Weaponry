@@ -83,6 +83,7 @@
     - The boss is more prone to picking ranged attacks if you are far enough away to make it not be able to do melee attacks
     - The boss will finish the current attack its performing even if the target is lost in some way, like hiding behind walls, dying, quitting or switching between gamemodes
       - This will apply to future bosses too when they are reworked, but only applies to Returning Knight for now
+    - The boss will stop chasing if the target is close enough
     - Implemented Oriented Bounding Boxes for Returning Knight attacks where applicable
     - Obliterate attack:
         - Now has a rotatable hitbox which should make the attack more accurate and land exactly where the mace currently is, no more inconsistent attacks where the attack lands behind the boss!

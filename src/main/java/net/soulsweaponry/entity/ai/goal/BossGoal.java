@@ -101,9 +101,13 @@ public abstract class BossGoal<S extends Enum<S>, B extends BossEntity<S>, G ext
         // Might need to add other forms for travel method with if statement to prio that over super.tick() like in DayStalker or NightProwler cases with flying,
         // that may need to be its own goal instead though
         LivingEntity target = this.boss.getTarget();
-        // Only chase valid targets with the super.tick()
         if (target != null && target.isAlive()) {
             super.tick();
+            // Stop chasing if the entity is close
+            double reach = this.boss.getWidth() * 1.5f + target.getWidth();
+            if (this.boss.squaredDistanceTo(target) <= reach * reach) {
+                this.boss.getNavigation().stop();
+            }
         }
         // Attack logic, will choose a random attack based on weight and perform it
         // Got to have this check twice since the attack would override the event animation after the event was triggered so the event would never happen
