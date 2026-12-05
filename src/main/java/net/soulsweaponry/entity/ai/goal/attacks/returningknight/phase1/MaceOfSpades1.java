@@ -26,7 +26,7 @@ public class MaceOfSpades1 extends MaceAttack {
         if (MaceOfSpadesHitbox.isDamageTickSwipe(this.getBoss(), attackStatus)) {
             this.doSwingDamage(this.hitbox, this.damageSwipe, 2f);
             if (this.isTick(attackStatus, 14)) {
-                this.playSound(this.targetPos, SoundRegistry.KNIGHT_SWIPE_EVENT, 1f);
+                this.playSound(SoundRegistry.KNIGHT_SWIPE_EVENT, 3f);
             }
         }
         if (this.isTick(attackStatus, 26)) {

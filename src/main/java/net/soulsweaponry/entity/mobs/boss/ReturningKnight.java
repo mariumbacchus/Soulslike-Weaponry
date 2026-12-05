@@ -472,13 +472,6 @@ public class ReturningKnight extends BossEntity<ReturningKnight.States> implemen
     }
 
     @Override
-    public double getBoneResetTime() {
-        // TODO rmeove or set to 5 and set transitionTickTime in registerControllers to 5 too, fix the snap in blockbench
-        // by adding a 360 to 0 rotation with step which is instant
-        return 0; // Snap back after animations like rotation so there is no awkward spin after 360 spin attacks finish
-    }
-
-    @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() {
         return factory;
     }
