@@ -10,7 +10,6 @@ public class PacketRegistry {
     public static void registerPackets() {
         // Client to Server
         PayloadTypeRegistry.playC2S().register(CollectSummonsC2S.TYPE, CollectSummonsC2S.CODEC);
-        PayloadTypeRegistry.playC2S().register(DamagingBoxC2S.TYPE, DamagingBoxC2S.CODEC);
         PayloadTypeRegistry.playC2S().register(KeybindAbilityC2S.TYPE, KeybindAbilityC2S.CODEC);
         PayloadTypeRegistry.playC2S().register(MoonlightC2S.TYPE, MoonlightC2S.CODEC);
         PayloadTypeRegistry.playC2S().register(ReturnFreyrSwordC2S.TYPE, ReturnFreyrSwordC2S.CODEC);

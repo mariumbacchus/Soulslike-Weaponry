@@ -159,7 +159,9 @@
   - Added a safeguard timer at 100 ticks
   - Improved the copying of the projectile, now copies its actual NBT data
 ---------------
-
+# 1.4.11
+- Fixed an exploit allowing unauthorized damage to entities anywhere in the world
+  - Thanks to Or Sahar for responsibly reporting this issue
 
 # 1.4.8
 - Fixed crash on servers with some other forge mods (if using Sinytra connector)

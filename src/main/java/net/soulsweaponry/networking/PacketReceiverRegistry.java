@@ -18,7 +18,6 @@ public class PacketReceiverRegistry {
         ServerPlayNetworking.registerGlobalReceiver(SwitchTrickWeaponC2S.TYPE, SwitchTrickWeaponC2SReceiver::receive);
         ServerPlayNetworking.registerGlobalReceiver(KeybindAbilityC2S.TYPE, KeybindAbilityC2SReceiver::receive);
         ServerPlayNetworking.registerGlobalReceiver(ParryC2S.TYPE, ParryC2SReceiver::receive);
-        ServerPlayNetworking.registerGlobalReceiver(DamagingBoxC2S.TYPE, DamagingBoxC2SReceiver::receive);
         ServerPlayNetworking.registerGlobalReceiver(ReturnThrownWeaponC2S.TYPE, ReturnThrownWeaponC2SReceiver::receive);
         ServerPlayNetworking.registerGlobalReceiver(AttackClickC2S.TYPE, AttackClickC2SReceiver::receive);
 
