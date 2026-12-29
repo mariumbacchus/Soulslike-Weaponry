@@ -1,5 +1,9 @@
 # Changelog
 
+# 1.4.11
+- Fixed an exploit allowing unauthorized damage to entities anywhere in the world
+    - Thanks to Or Sahar for responsibly reporting this issue
+
 # 1.4.10
 - Fixed crash and updated Ranged Weapon API
     - Credit to ZsoltMolnarrr (Daedelus)

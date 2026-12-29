@@ -27,7 +27,6 @@ public class ModMessages {
         INSTANCE = net;
 
         net.messageBuilder(CollectSummonsC2S.class, id(), NetworkDirection.PLAY_TO_SERVER).decoder(CollectSummonsC2S::new).encoder(CollectSummonsC2S::toBytes).consumerMainThread(CollectSummonsC2S::handle).add();
-        net.messageBuilder(DamagingBoxC2S.class, id(), NetworkDirection.PLAY_TO_SERVER).decoder(DamagingBoxC2S::new).encoder(DamagingBoxC2S::toBytes).consumerMainThread(DamagingBoxC2S::handle).add();
         net.messageBuilder(KeybindAbilityC2S.class, id(), NetworkDirection.PLAY_TO_SERVER).decoder(KeybindAbilityC2S::new).encoder(KeybindAbilityC2S::toBytes).consumerMainThread(KeybindAbilityC2S::handle).add();
         net.messageBuilder(MoonlightC2S.class, id(), NetworkDirection.PLAY_TO_SERVER).decoder(MoonlightC2S::new).encoder(MoonlightC2S::toBytes).consumerMainThread(MoonlightC2S::handle).add();
         net.messageBuilder(ParryC2S.class, id(), NetworkDirection.PLAY_TO_SERVER).decoder(ParryC2S::new).encoder(ParryC2S::toBytes).consumerMainThread(ParryC2S::handle).add();
