@@ -31,7 +31,6 @@ public class PacketIds {
     public static final Identifier COLLECT_SUMMONS = new Identifier(SoulsWeaponry.ModId, "collect_summons_to_soul_reaper");
     public static final Identifier SWITCH_TRICK_WEAPON = new Identifier(SoulsWeaponry.ModId, "switch_trick_weapon");
     public static final Identifier KEYBIND_ABILITY = new Identifier(SoulsWeaponry.ModId, "keybind_ability");
-    public static final Identifier DAMAGING_BOX = new Identifier(SoulsWeaponry.ModId, "damaging_box");
     public static final Identifier RETURN_THROWN_WEAPON = new Identifier(SoulsWeaponry.ModId, "try_return_thrown_weapons");
     public static final Identifier SUMMONS_UUIDS = new Identifier(SoulsWeaponry.ModId, "summons_uuids");
     public static final Identifier PARRY = new Identifier(SoulsWeaponry.ModId, "parry_keybind");
