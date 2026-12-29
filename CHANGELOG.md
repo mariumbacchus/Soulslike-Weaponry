@@ -1,5 +1,9 @@
 # Changelog
 
+# 1.4.11
+- Fixed an exploit allowing unauthorized damage to entities anywhere in the world
+  - Thanks to Or Sahar for responsibly reporting this issue
+
 # 1.4.8
 - Fixed crash on servers with some other forge mods (if using Sinytra connector)
 - Fixed bug causing Excalibur to shoot the user
