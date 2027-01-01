@@ -111,8 +111,8 @@ public class MoonlightProjectile extends ModPersistentProjectile implements GeoE
         for (int i = 0; i < this.getAreaParticleCount(); i++) {
             this.getWorld().addParticle(ParticleRegistry.NIGHTFALL_PARTICLE, this.getParticleX(0.5f), this.getRandomBodyY() - 0.5f, this.getParticleZ(0.5f), 0, 0, 0);
         }
-        if (this.age > this.getMaxAge()) {
-            this.discard(); 
+        if (this.age > this.getMaxAge() || this.inGround) {
+            this.discard();
         }
     }
 
@@ -262,6 +262,11 @@ public class MoonlightProjectile extends ModPersistentProjectile implements GeoE
         if (nbt.contains("AppliedEffectTicks")) {
             this.setAppliedEffectDuration(nbt.getInt("AppliedEffectTicks"));
         }
+    }
+
+    @Override
+    protected boolean canBePickedUp() {
+        return false;
     }
 
     @Override

@@ -492,6 +492,11 @@ public class SilverBulletEntity extends ModPersistentProjectile implements GeoEn
     }
 
     @Override
+    protected boolean canBePickedUp() {
+        return false;
+    }
+
+    @Override
     public boolean shouldAllowArrowSticking() {
         return false;
     }

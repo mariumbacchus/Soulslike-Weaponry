@@ -137,8 +137,8 @@ public class NightSkull extends ModPersistentProjectile implements GeoEntity {
     }
 
     @Override
-    protected ItemStack asItemStack() {
-        return Items.WITHER_SKELETON_SKULL.getDefaultStack();
+    protected boolean canBePickedUp() {
+        return false;
     }
 
     @Override
