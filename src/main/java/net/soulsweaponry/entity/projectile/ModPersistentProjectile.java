@@ -1,6 +1,7 @@
 package net.soulsweaponry.entity.projectile;
 
 import com.mojang.logging.LogUtils;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
@@ -9,6 +10,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -47,18 +49,27 @@ public abstract class ModPersistentProjectile extends PersistentProjectileEntity
         super(entityType, world);
         this.setBoundingBoxWidth(entityType.getDimensions().width());
         this.setBoundingBoxHeight(entityType.getDimensions().height());
+        if (!this.canBePickedUp()) {
+            this.pickupType = PickupPermission.DISALLOWED;
+        }
     }
 
     public ModPersistentProjectile(EntityType<? extends PersistentProjectileEntity> type, LivingEntity owner, World world, ItemStack projectileStack, @Nullable ItemStack weapon) {
         super(type, owner, world, projectileStack, weapon);
         this.setBoundingBoxWidth(type.getDimensions().width());
         this.setBoundingBoxHeight(type.getDimensions().height());
+        if (!this.canBePickedUp()) {
+            this.pickupType = PickupPermission.DISALLOWED;
+        }
     }
 
     public ModPersistentProjectile(EntityType<? extends PersistentProjectileEntity> type, double x, double y, double z, World world, ItemStack projectileStack, @Nullable ItemStack weapon) {
         super(type, x, y, z, world, projectileStack, weapon);
         this.setBoundingBoxWidth(type.getDimensions().width());
         this.setBoundingBoxHeight(type.getDimensions().height());
+        if (!this.canBePickedUp()) {
+            this.pickupType = PickupPermission.DISALLOWED;
+        }
     }
 
     @Override
@@ -101,6 +112,9 @@ public abstract class ModPersistentProjectile extends PersistentProjectileEntity
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
+        if (!this.canBePickedUp()) {
+            this.pickupType = PickupPermission.DISALLOWED;
+        }
         if (nbt.contains("BoundingBoxWidth")) {
             this.setBoundingBoxWidth(nbt.getFloat("BoundingBoxWidth"));
         }
@@ -277,6 +291,31 @@ public abstract class ModPersistentProjectile extends PersistentProjectileEntity
      */
     public void setDespawnParticleExpansion(float despawnParticleExpansion) {
         this.dataTracker.set(DESPAWN_PARTICLE_EXPANSION, despawnParticleExpansion);
+    }
+
+    /**
+     * @return Whether this projectile can be picked up or dropped as an item.
+     */
+    protected boolean canBePickedUp() {
+        return true;
+    }
+
+    @Override
+    public void setOwner(@Nullable Entity entity) {
+        super.setOwner(entity);
+        if (!this.canBePickedUp()) {
+            this.pickupType = PickupPermission.DISALLOWED;
+        }
+    }
+
+    @Override
+    protected boolean tryPickup(PlayerEntity player) {
+        return this.canBePickedUp() && super.tryPickup(player);
+    }
+
+    @Override
+    protected ItemStack asItemStack() {
+        return this.canBePickedUp() ? super.asItemStack() : ItemStack.EMPTY;
     }
 
     /**

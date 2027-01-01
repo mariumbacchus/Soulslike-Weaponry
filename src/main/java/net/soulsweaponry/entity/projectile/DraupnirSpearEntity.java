@@ -5,7 +5,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
@@ -82,7 +81,7 @@ public class DraupnirSpearEntity extends ModPersistentProjectile implements GeoE
     }
 
     @Override
-    protected boolean tryPickup(PlayerEntity player) {
+    protected boolean canBePickedUp() {
         return false;
     }
 
